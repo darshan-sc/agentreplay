@@ -8,7 +8,7 @@ from typing import Any
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root / "python"))
 
-from agentreplay import record_agent_step, recording_openai, recording_tool, replaying_openai
+from agentreplay import openai_client, openai_session, record_agent_step, recording_tool
 
 
 DEFAULT_MODEL = "gpt-4.1-mini"
@@ -18,7 +18,7 @@ DEFAULT_TOPIC = "agent replay regression testing"
 def main() -> None:
     load_env_file(repo_root / ".env.local")
 
-    mode = os.getenv("AGENTREPLAY_MODE", "record")
+    mode = os.getenv("AGENTREPLAY_MODE")
     cassette_path = Path(
         os.getenv(
             "AGENTREPLAY_CASSETTE",
@@ -30,7 +30,7 @@ def main() -> None:
     result = run_demo(
         mode=mode,
         cassette_path=cassette_path,
-        client=openai_client(mode),
+        client=openai_client(),
         topic=topic,
         model=os.getenv("AGENTREPLAY_OPENAI_MODEL", DEFAULT_MODEL),
     )
@@ -42,28 +42,22 @@ def main() -> None:
 
 def run_demo(
     *,
-    mode: str,
+    mode: str | None,
     cassette_path: Path,
     client: Any,
     topic: str = DEFAULT_TOPIC,
     model: str = DEFAULT_MODEL,
     patch_target: tuple[type, str] | None = None,
 ) -> dict[str, Any]:
-    if mode == "record":
-        context = recording_openai(
-            cassette_path,
-            name="langgraph-demo",
-            metadata={"framework": "langgraph", "example": "tool-llm"},
-            patch_target=patch_target,
-        )
-        verb = "wrote"
-    elif mode == "replay":
-        context = replaying_openai(cassette_path, patch_target=patch_target)
-        verb = "replayed"
-    else:
-        raise SystemExit(f"unsupported AGENTREPLAY_MODE {mode!r}")
+    verb = {"record": "wrote", "replay": "replayed"}.get(mode, "ran")
 
-    with context:
+    with openai_session(
+        cassette_path,
+        mode=mode,
+        name="langgraph-demo",
+        metadata={"framework": "langgraph", "example": "tool-llm"},
+        patch_target=patch_target,
+    ):
         result = run_agent(client, topic=topic, model=model)
 
     result["verb"] = verb
@@ -179,14 +173,6 @@ def _response_text(response: Any) -> str:
         if isinstance(value, str):
             return value
     return str(response)
-
-
-def openai_client(mode: str) -> Any:
-    from openai import OpenAI
-
-    if mode == "replay":
-        return OpenAI(api_key=os.getenv("OPENAI_API_KEY", "agentreplay-offline"))
-    return OpenAI()
 
 
 def load_env_file(path: Path) -> None:

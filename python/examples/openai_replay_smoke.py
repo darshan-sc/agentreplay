@@ -7,9 +7,7 @@ from pathlib import Path
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root / "python"))
 
-from openai import OpenAI
-
-from agentreplay.openai_hook import replaying_openai
+from agentreplay import openai_client, openai_session
 from openai_record_smoke import load_env_file
 
 
@@ -17,9 +15,9 @@ def main() -> None:
     load_env_file(repo_root / ".env.local")
 
     cassette_path = Path(os.getenv("AGENTREPLAY_CASSETTE", str(repo_root / "tmp" / "openai-smoke.replay.jsonl")))
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY", "agentreplay-offline"))
+    client = openai_client(mode="replay")
 
-    with replaying_openai(cassette_path):
+    with openai_session(cassette_path, mode="replay"):
         response = client.responses.create(
             model=os.getenv("AGENTREPLAY_OPENAI_MODEL", "gpt-4.1-mini"),
             input="Reply with exactly: agentreplay-ok",
