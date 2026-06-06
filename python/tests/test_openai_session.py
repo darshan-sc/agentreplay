@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentreplay import openai_client, openai_session
-from agentreplay.openai_hook import OpenAIHookError, OpenAIReplayDivergenceError
+from agentcassette import openai_client, openai_session
+from agentcassette.openai_hook import OpenAIHookError, OpenAIReplayDivergenceError
 
 
 class FakeResponse:
@@ -43,14 +43,14 @@ class OpenAISessionTests(unittest.TestCase):
 
     def test_record_mode_uses_env_cassette_and_forwards_options(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "record.replay.jsonl"
+            cassette = Path(tempdir) / "record.agentcassette.jsonl"
             fake = FakeResponses()
 
             with patch.dict(
                 os.environ,
                 {
-                    "AGENTREPLAY_MODE": "record",
-                    "AGENTREPLAY_CASSETTE": str(cassette),
+                    "AGENTCASSETTE_MODE": "record",
+                    "AGENTCASSETTE_CASSETTE": str(cassette),
                 },
                 clear=True,
             ):
@@ -75,7 +75,7 @@ class OpenAISessionTests(unittest.TestCase):
 
     def test_replay_mode_uses_env_cassette(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "replay.replay.jsonl"
+            cassette = Path(tempdir) / "replay.agentcassette.jsonl"
             fake = FakeResponses()
             with openai_session(cassette, mode="record", patch_target=(FakeResponses, "create")):
                 fake.create(model="gpt-4.1-mini", input="Say hello", temperature=0)
@@ -84,8 +84,8 @@ class OpenAISessionTests(unittest.TestCase):
             with patch.dict(
                 os.environ,
                 {
-                    "AGENTREPLAY_MODE": "replay",
-                    "AGENTREPLAY_CASSETTE": str(cassette),
+                    "AGENTCASSETTE_MODE": "replay",
+                    "AGENTCASSETTE_CASSETTE": str(cassette),
                 },
                 clear=True,
             ):
@@ -100,10 +100,10 @@ class OpenAISessionTests(unittest.TestCase):
 
     def test_explicit_path_and_mode_override_environment(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "explicit.replay.jsonl"
+            cassette = Path(tempdir) / "explicit.agentcassette.jsonl"
             fake = FakeResponses()
 
-            with patch.dict(os.environ, {"AGENTREPLAY_MODE": "replay"}, clear=True):
+            with patch.dict(os.environ, {"AGENTCASSETTE_MODE": "replay"}, clear=True):
                 with openai_session(
                     cassette,
                     mode="record",
@@ -116,18 +116,18 @@ class OpenAISessionTests(unittest.TestCase):
     def test_missing_cassette_path_errors_in_record_or_replay_mode(self) -> None:
         for mode in ("record", "replay"):
             with self.subTest(mode=mode):
-                with patch.dict(os.environ, {"AGENTREPLAY_MODE": mode}, clear=True):
-                    with self.assertRaisesRegex(OpenAIHookError, "AGENTREPLAY_CASSETTE"):
+                with patch.dict(os.environ, {"AGENTCASSETTE_MODE": mode}, clear=True):
+                    with self.assertRaisesRegex(OpenAIHookError, "AGENTCASSETTE_CASSETTE"):
                         openai_session()
 
     def test_unsupported_mode_errors(self) -> None:
-        with patch.dict(os.environ, {"AGENTREPLAY_MODE": "inspect"}, clear=True):
-            with self.assertRaisesRegex(OpenAIHookError, "unsupported AGENTREPLAY_MODE"):
-                openai_session(path="unused.replay.jsonl")
+        with patch.dict(os.environ, {"AGENTCASSETTE_MODE": "inspect"}, clear=True):
+            with self.assertRaisesRegex(OpenAIHookError, "unsupported AGENTCASSETTE_MODE"):
+                openai_session(path="unused.agentcassette.jsonl")
 
     def test_replay_still_fails_loudly_for_mismatched_request(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "mismatch.replay.jsonl"
+            cassette = Path(tempdir) / "mismatch.agentcassette.jsonl"
             fake = FakeResponses()
             with openai_session(cassette, mode="record", patch_target=(FakeResponses, "create")):
                 fake.create(model="gpt-4.1-mini", input="Say hello")
@@ -146,17 +146,17 @@ class OpenAIClientTests(unittest.TestCase):
     def test_openai_client_uses_dummy_key_only_in_replay_without_credentials(self) -> None:
         module = _fake_openai_module()
         with patch.dict(sys.modules, {"openai": module}):
-            with patch.dict(os.environ, {"AGENTREPLAY_MODE": "replay"}, clear=True):
+            with patch.dict(os.environ, {"AGENTCASSETTE_MODE": "replay"}, clear=True):
                 client = openai_client()
 
-        self.assertEqual(client.kwargs, {"api_key": "agentreplay-offline"})
+        self.assertEqual(client.kwargs, {"api_key": "agentcassette-offline"})
 
     def test_openai_client_uses_existing_env_key_in_replay(self) -> None:
         module = _fake_openai_module()
         with patch.dict(sys.modules, {"openai": module}):
             with patch.dict(
                 os.environ,
-                {"AGENTREPLAY_MODE": "replay", "OPENAI_API_KEY": "sk-env"},
+                {"AGENTCASSETTE_MODE": "replay", "OPENAI_API_KEY": "sk-env"},
                 clear=True,
             ):
                 client = openai_client()
@@ -168,7 +168,7 @@ class OpenAIClientTests(unittest.TestCase):
         with patch.dict(sys.modules, {"openai": module}):
             with patch.dict(
                 os.environ,
-                {"AGENTREPLAY_MODE": "replay", "OPENAI_API_KEY": "sk-env"},
+                {"AGENTCASSETTE_MODE": "replay", "OPENAI_API_KEY": "sk-env"},
                 clear=True,
             ):
                 client = openai_client(api_key="sk-explicit", organization="org")
@@ -189,7 +189,7 @@ class OpenAIClientTests(unittest.TestCase):
             with patch.dict(os.environ, {}, clear=True):
                 client = openai_client(mode="replay")
 
-        self.assertEqual(client.kwargs, {"api_key": "agentreplay-offline"})
+        self.assertEqual(client.kwargs, {"api_key": "agentcassette-offline"})
 
 
 def _fake_openai_module():

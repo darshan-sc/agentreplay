@@ -13,9 +13,9 @@
 id_rsa*
 id_ed25519*
 
-# AgentReplay sensitive local artifacts
-*.replay.jsonl
-!traces/sample.replay.jsonl
+# AgentCassette sensitive local artifacts
+*.agentcassette.jsonl
+!traces/sample.agentcassette.jsonl
 
 # Logs and local scratch files
 *.log

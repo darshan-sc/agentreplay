@@ -15,15 +15,15 @@ func TestRunRecordSetsEnvAndValidatesCassette(t *testing.T) {
 		t.Skip("shell-based CLI wrapper test")
 	}
 
-	cassettePath := filepath.Join(t.TempDir(), "recorded.replay.jsonl")
-	script := `test "$AGENTREPLAY_MODE" = record && ` +
-		`test "$AGENTREPLAY_RECORD_OUT" = "$AGENTREPLAY_CASSETTE" && ` +
+	cassettePath := filepath.Join(t.TempDir(), "recorded.agentcassette.jsonl")
+	script := `test "$AGENTCASSETTE_MODE" = record && ` +
+		`test "$AGENTCASSETTE_RECORD_OUT" = "$AGENTCASSETTE_CASSETTE" && ` +
 		`printf '%s\n' ` +
 		`'{"schema_version":"0.1","event":"trace.start","trace_id":"tr_cli","name":"cli"}' ` +
 		`'{"schema_version":"0.1","event":"llm.call","trace_id":"tr_cli","span_id":"sp_1","provider":"openai","model":"gpt-4.1-mini","input_hash":"sha256:input","params":{"temperature":0}}' ` +
 		`'{"schema_version":"0.1","event":"llm.response","trace_id":"tr_cli","span_id":"sp_1","output":{"text":"ok"},"output_hash":"sha256:output"}' ` +
 		`'{"schema_version":"0.1","event":"trace.end","trace_id":"tr_cli","status":"success","output_hash":"sha256:output"}' ` +
-		`> "$AGENTREPLAY_CASSETTE"`
+		`> "$AGENTCASSETTE_CASSETTE"`
 
 	err := run([]string{"record", "--out", cassettePath, "--", "sh", "-c", script})
 	if err != nil {
@@ -37,9 +37,9 @@ func TestRunReplaySetsEnvAndRunsCommand(t *testing.T) {
 	}
 
 	cassettePath := writeCLITestCassette(t)
-	script := `test "$AGENTREPLAY_MODE" = replay && ` +
-		`test "$AGENTREPLAY_REPLAY_PATH" = "$AGENTREPLAY_CASSETTE" && ` +
-		`test "$AGENTREPLAY_CASSETTE" = "` + cassettePath + `"`
+	script := `test "$AGENTCASSETTE_MODE" = replay && ` +
+		`test "$AGENTCASSETTE_REPLAY_PATH" = "$AGENTCASSETTE_CASSETTE" && ` +
+		`test "$AGENTCASSETTE_CASSETTE" = "` + cassettePath + `"`
 
 	err := run([]string{"replay", cassettePath, "--", "sh", "-c", script})
 	if err != nil {
@@ -68,7 +68,7 @@ func TestRunReplayPropagatesChildExitCode(t *testing.T) {
 }
 
 func TestRunRecordRequiresSeparator(t *testing.T) {
-	err := run([]string{"record", "--out", "run.replay.jsonl"})
+	err := run([]string{"record", "--out", "run.agentcassette.jsonl"})
 	if err == nil {
 		t.Fatal("expected usage error")
 	}
@@ -117,7 +117,7 @@ func TestRunGenerateTestsWritesPytestFile(t *testing.T) {
 		t.Fatalf("read generated pytest file: %v", readErr)
 	}
 	generated := string(body)
-	if !strings.Contains(generated, "from agentreplay.pytest import replay_case") {
+	if !strings.Contains(generated, "from agentcassette.pytest import replay_case") {
 		t.Fatalf("expected generated file to import replay_case, got %q", generated)
 	}
 	if !strings.Contains(generated, "test_agent_replay_regression") {
@@ -132,7 +132,7 @@ func TestRunGenerateTestsRequiresCassette(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected usage error")
 	}
-	if !strings.Contains(err.Error(), "usage: agentreplay generate-tests") {
+	if !strings.Contains(err.Error(), "usage: agentcassette generate-tests") {
 		t.Fatalf("expected usage error, got %v", err)
 	}
 }
@@ -145,7 +145,7 @@ func TestRunGenerateTestsRequiresFramework(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected usage error")
 	}
-	if !strings.Contains(err.Error(), "usage: agentreplay generate-tests") {
+	if !strings.Contains(err.Error(), "usage: agentcassette generate-tests") {
 		t.Fatalf("expected usage error, got %v", err)
 	}
 }
@@ -170,14 +170,14 @@ func TestRunGenerateTestsRequiresOutputPath(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected usage error")
 	}
-	if !strings.Contains(err.Error(), "usage: agentreplay generate-tests") {
+	if !strings.Contains(err.Error(), "usage: agentcassette generate-tests") {
 		t.Fatalf("expected usage error, got %v", err)
 	}
 }
 
 func TestRunGenerateTestsRejectsInvalidCassetteWithoutOverwritingOutput(t *testing.T) {
 	tempDir := t.TempDir()
-	cassettePath := filepath.Join(tempDir, "invalid.replay.jsonl")
+	cassettePath := filepath.Join(tempDir, "invalid.agentcassette.jsonl")
 	outPath := filepath.Join(tempDir, "test_agent_replays.py")
 	writeCLIFile(t, cassettePath, `{"schema_version":"0.1","event":"llm.call","span_id":"sp_1"}`+"\n")
 	writeCLIFile(t, outPath, "keep me\n")
@@ -227,7 +227,7 @@ func TestRunGenerateTestsRejectsOutputCassetteCollision(t *testing.T) {
 func writeCLITestCassette(t *testing.T) string {
 	t.Helper()
 
-	cassettePath := filepath.Join(t.TempDir(), "run.replay.jsonl")
+	cassettePath := filepath.Join(t.TempDir(), "run.agentcassette.jsonl")
 	script := `printf '%s\n' ` +
 		`'{"schema_version":"0.1","event":"trace.start","trace_id":"tr_cli","name":"cli"}' ` +
 		`'{"schema_version":"0.1","event":"llm.call","trace_id":"tr_cli","span_id":"sp_1","provider":"openai","model":"gpt-4.1-mini","input_hash":"sha256:input","params":{"temperature":0}}' ` +

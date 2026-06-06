@@ -1,4 +1,4 @@
-"""Pytest-facing helpers for generated AgentReplay regression tests."""
+"""Pytest-facing helpers for generated AgentCassette regression tests."""
 
 from __future__ import annotations
 

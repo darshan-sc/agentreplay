@@ -8,16 +8,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentreplay.hashing import hash_value
-from agentreplay.openai_hook import OpenAIReplayError
-from agentreplay.pytest import replay_case
+from agentcassette.hashing import hash_value
+from agentcassette.openai_hook import OpenAIReplayError
+from agentcassette.pytest import replay_case
 
 
 class PytestHelperTests(unittest.TestCase):
     def test_replay_case_accepts_replayable_cassette(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             cassette = _write_events(
-                Path(tempdir) / "run.replay.jsonl",
+                Path(tempdir) / "run.agentcassette.jsonl",
                 [
                     {
                         "schema_version": "0.1",
@@ -59,7 +59,7 @@ class PytestHelperTests(unittest.TestCase):
     def test_replay_case_rejects_hash_only_response(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             cassette = _write_events(
-                Path(tempdir) / "hash-only.replay.jsonl",
+                Path(tempdir) / "hash-only.agentcassette.jsonl",
                 [
                     {
                         "schema_version": "0.1",
@@ -98,12 +98,12 @@ class PytestHelperTests(unittest.TestCase):
     def test_replay_case_rejects_unreplayable_responses(self) -> None:
         cases = [
             (
-                "error-response.replay.jsonl",
+                "error-response.agentcassette.jsonl",
                 {"error": "RuntimeError: boom"},
                 "contains error",
             ),
             (
-                "null-output.replay.jsonl",
+                "null-output.agentcassette.jsonl",
                 {"output": None},
                 "null output",
             ),
@@ -152,7 +152,7 @@ class PytestHelperTests(unittest.TestCase):
     def test_replay_case_rejects_malformed_llm_call(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             cassette = _write_events(
-                Path(tempdir) / "malformed-call.replay.jsonl",
+                Path(tempdir) / "malformed-call.agentcassette.jsonl",
                 [
                     {
                         "schema_version": "0.1",
@@ -189,7 +189,7 @@ class PytestHelperTests(unittest.TestCase):
     def test_replay_case_rejects_non_object_llm_params(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             cassette = _write_events(
-                Path(tempdir) / "malformed-params.replay.jsonl",
+                Path(tempdir) / "malformed-params.agentcassette.jsonl",
                 [
                     {
                         "schema_version": "0.1",

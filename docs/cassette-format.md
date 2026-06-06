@@ -1,11 +1,11 @@
 # Cassette Format
 
-AgentReplay cassettes are versioned JSONL files with one event per line. They are append-only, portable, and intended to be human-readable enough to review in a diff.
+AgentCassette cassettes are versioned JSONL files with one event per line. They are append-only, portable, and intended to be human-readable enough to review in a diff.
 
 ## File Extension
 
 ```text
-*.replay.jsonl
+*.agentcassette.jsonl
 ```
 
 ## Required Event Fields

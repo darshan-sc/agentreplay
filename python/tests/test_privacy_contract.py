@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentreplay.cassette_writer import CassetteWriter
-from agentreplay.hashing import hash_value
-from agentreplay.privacy import sanitize_payload
+from agentcassette.cassette_writer import CassetteWriter
+from agentcassette.hashing import hash_value
+from agentcassette.privacy import sanitize_payload
 
 
 SECRET_KEY_VARIANTS = [
@@ -114,7 +114,7 @@ class PrivacyContractTests(unittest.TestCase):
 
     def test_writer_hashes_sanitized_payload_contract(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "hash-contract.replay.jsonl"
+            cassette = Path(tempdir) / "hash-contract.agentcassette.jsonl"
 
             with CassetteWriter(cassette) as writer:
                 event = writer.write_event(
@@ -138,7 +138,7 @@ class PrivacyContractTests(unittest.TestCase):
 
     def test_hide_all_mode_contract_preserves_structure_without_content_hashes(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "hide-contract.replay.jsonl"
+            cassette = Path(tempdir) / "hide-contract.agentcassette.jsonl"
 
             with CassetteWriter(cassette, privacy="hide_all") as writer:
                 writer.write_event(
@@ -174,7 +174,7 @@ class PrivacyContractTests(unittest.TestCase):
 
     def test_hide_all_mode_contract_preserves_response_errors(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "hide-error-contract.replay.jsonl"
+            cassette = Path(tempdir) / "hide-error-contract.agentcassette.jsonl"
 
             with CassetteWriter(cassette, privacy="hide_all") as writer:
                 event = writer.write_event(
@@ -192,7 +192,7 @@ class PrivacyContractTests(unittest.TestCase):
 
     def test_transform_mode_contract_hashes_transformed_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "transform-contract.replay.jsonl"
+            cassette = Path(tempdir) / "transform-contract.agentcassette.jsonl"
 
             with CassetteWriter(cassette, privacy="transform", sanitizer=mask_private_value) as writer:
                 event = writer.write_event(

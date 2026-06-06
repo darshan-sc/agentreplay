@@ -110,7 +110,7 @@ func TestValidateFileAcceptsMatchedSpanRelationships(t *testing.T) {
 		`{"schema_version":"0.1","event":"llm.response","span_id":"sp_llm","output":{"text":"ok"}}`,
 		`{"schema_version":"0.1","event":"tool.call","span_id":"sp_tool","name":"search"}`,
 		`{"schema_version":"0.1","event":"tool.response","span_id":"sp_tool","output":{"result":"ok"}}`,
-		`{"schema_version":"0.1","event":"retrieval.call","span_id":"sp_retrieval","query":"agent replay"}`,
+		`{"schema_version":"0.1","event":"retrieval.call","span_id":"sp_retrieval","query":"agent cassette"}`,
 		`{"schema_version":"0.1","event":"retrieval.response","span_id":"sp_retrieval","documents":[]}`,
 		`{"schema_version":"0.1","event":"trace.end","trace_id":"tr_test","status":"success"}`,
 	}, "\n"))
@@ -237,7 +237,7 @@ func TestValidateFileRejectsMissingResponse(t *testing.T) {
 func writeTempCassette(t *testing.T, body string) string {
 	t.Helper()
 
-	path := filepath.Join(t.TempDir(), "run.replay.jsonl")
+	path := filepath.Join(t.TempDir(), "run.agentcassette.jsonl")
 	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatalf("write temp cassette: %v", err)
 	}

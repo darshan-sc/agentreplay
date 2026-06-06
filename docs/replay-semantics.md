@@ -4,14 +4,14 @@ Replay should freeze a previous agent run and make divergence obvious.
 
 ## Default Rule
 
-When replaying, AgentReplay should match each live request attempt against the cassette. If the normalized provider, model, params, and input hash match, it returns the recorded response.
+When replaying, AgentCassette should match each live request attempt against the cassette. If the normalized provider, model, params, and input hash match, it returns the recorded response.
 
 The first Python runtime API is:
 
 ```python
-from agentreplay.openai_hook import replaying_openai
+from agentcassette.openai_hook import replaying_openai
 
-with replaying_openai("traces/run.replay.jsonl"):
+with replaying_openai("traces/run.agentcassette.jsonl"):
     response = client.responses.create(...)
 ```
 
@@ -19,10 +19,10 @@ This patches the OpenAI Responses API inside the context and never falls back to
 
 The CLI wrapper sets these environment variables for child processes:
 
-- `AGENTREPLAY_MODE=record` or `AGENTREPLAY_MODE=replay`
-- `AGENTREPLAY_CASSETTE=<cassette path>`
-- `AGENTREPLAY_RECORD_OUT=<cassette path>` during record
-- `AGENTREPLAY_REPLAY_PATH=<cassette path>` during replay
+- `AGENTCASSETTE_MODE=record` or `AGENTCASSETTE_MODE=replay`
+- `AGENTCASSETTE_CASSETTE=<cassette path>`
+- `AGENTCASSETTE_RECORD_OUT=<cassette path>` during record
+- `AGENTCASSETTE_REPLAY_PATH=<cassette path>` during replay
 
 ## Divergence
 

@@ -10,18 +10,18 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/darshan-sc/agentreplay/internal/cassette"
+	"github.com/darshan-sc/agentcassette/internal/cassette"
 )
 
-const usage = `agentreplay records, replays, diffs, and tests LLM-agent runs.
+const usage = `agentcassette records, replays, diffs, and tests LLM-agent runs.
 
 Usage:
-  agentreplay validate <cassette.replay.jsonl>
-  agentreplay inspect <cassette.replay.jsonl>
-  agentreplay record --out <cassette.replay.jsonl> -- <command> [args...]
-  agentreplay replay <cassette.replay.jsonl> -- <command> [args...]
-  agentreplay diff <before.replay.jsonl> <after.replay.jsonl>
-  agentreplay generate-tests <cassette...> --framework pytest --out <file>
+  agentcassette validate <cassette.agentcassette.jsonl>
+  agentcassette inspect <cassette.agentcassette.jsonl>
+  agentcassette record --out <cassette.agentcassette.jsonl> -- <command> [args...]
+  agentcassette replay <cassette.agentcassette.jsonl> -- <command> [args...]
+  agentcassette diff <before.agentcassette.jsonl> <after.agentcassette.jsonl>
+  agentcassette generate-tests <cassette...> --framework pytest --out <file>
 `
 
 func main() {
@@ -92,7 +92,7 @@ func runValidate(args []string) error {
 		return err
 	}
 	if fs.NArg() != 1 {
-		return errors.New("usage: agentreplay validate <cassette.replay.jsonl>")
+		return errors.New("usage: agentcassette validate <cassette.agentcassette.jsonl>")
 	}
 
 	report, err := cassette.ValidateFile(fs.Arg(0))
@@ -117,7 +117,7 @@ func runInspect(args []string) error {
 		return err
 	}
 	if fs.NArg() != 1 {
-		return errors.New("usage: agentreplay inspect <cassette.replay.jsonl>")
+		return errors.New("usage: agentcassette inspect <cassette.agentcassette.jsonl>")
 	}
 
 	report, err := cassette.ValidateFile(fs.Arg(0))
@@ -162,16 +162,16 @@ func runRecord(args []string) error {
 		return err
 	}
 	if *out == "" || fs.NArg() != 0 || len(commandArgs) == 0 {
-		return errors.New("usage: agentreplay record --out <cassette.replay.jsonl> -- <command> [args...]")
+		return errors.New("usage: agentcassette record --out <cassette.agentcassette.jsonl> -- <command> [args...]")
 	}
 	if err := prepareRecordOutput(*out); err != nil {
 		return err
 	}
 
 	if err := runChild(commandArgs, map[string]string{
-		"AGENTREPLAY_MODE":       "record",
-		"AGENTREPLAY_CASSETTE":   *out,
-		"AGENTREPLAY_RECORD_OUT": *out,
+		"AGENTCASSETTE_MODE":       "record",
+		"AGENTCASSETTE_CASSETTE":   *out,
+		"AGENTCASSETTE_RECORD_OUT": *out,
 	}); err != nil {
 		return err
 	}
@@ -208,7 +208,7 @@ func runReplay(args []string) error {
 		return err
 	}
 	if len(cassetteArgs) != 1 || len(commandArgs) == 0 {
-		return errors.New("usage: agentreplay replay <cassette.replay.jsonl> -- <command> [args...]")
+		return errors.New("usage: agentcassette replay <cassette.agentcassette.jsonl> -- <command> [args...]")
 	}
 	cassettePath := cassetteArgs[0]
 
@@ -224,9 +224,9 @@ func runReplay(args []string) error {
 	}
 
 	if err := runChild(commandArgs, map[string]string{
-		"AGENTREPLAY_MODE":        "replay",
-		"AGENTREPLAY_CASSETTE":    cassettePath,
-		"AGENTREPLAY_REPLAY_PATH": cassettePath,
+		"AGENTCASSETTE_MODE":        "replay",
+		"AGENTCASSETTE_CASSETTE":    cassettePath,
+		"AGENTCASSETTE_REPLAY_PATH": cassettePath,
 	}); err != nil {
 		return err
 	}
@@ -242,7 +242,7 @@ func runDiff(args []string) error {
 		return err
 	}
 	if fs.NArg() != 2 {
-		return errors.New("usage: agentreplay diff <before.replay.jsonl> <after.replay.jsonl>")
+		return errors.New("usage: agentcassette diff <before.agentcassette.jsonl> <after.agentcassette.jsonl>")
 	}
 
 	report, err := cassette.DiffFiles(fs.Arg(0), fs.Arg(1))
@@ -267,7 +267,7 @@ func runGenerateTests(args []string) error {
 		return err
 	}
 	if framework == "" || outPath == "" || len(cassettePaths) == 0 {
-		return errors.New("usage: agentreplay generate-tests <cassette...> --framework pytest --out <file>")
+		return errors.New("usage: agentcassette generate-tests <cassette...> --framework pytest --out <file>")
 	}
 	if framework != "pytest" {
 		return fmt.Errorf("unsupported test framework %q: only pytest is supported", framework)

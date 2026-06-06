@@ -1,33 +1,46 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentreplay"
+name = "agentcassette"
 version = "0.1.0"
-description = "Deterministic replay helpers for LLM agents."
+description = "Deterministic record and replay tooling for LLM agents."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 authors = [
-  { name = "AgentReplay contributors" },
+  { name = "AgentCassette contributors" },
 ]
 dependencies = [
   "openai>=1.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/darshan-sc/agentcassette"
+Repository = "https://github.com/darshan-sc/agentcassette"
+Issues = "https://github.com/darshan-sc/agentcassette/issues"
+
+[project.scripts]
+agentcassette = "agentcassette.cli:main"
+
 [project.optional-dependencies]
 dev = [
+  "build>=1.2.0",
   "pytest>=8.0.0",
 ]
 langgraph = [
   "langgraph>=0.2.0",
 ]
 all = [
+  "build>=1.2.0",
   "pytest>=8.0.0",
   "langgraph>=0.2.0",
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["agentreplay*"]
+include = ["agentcassette*"]
+
+[tool.setuptools.package-data]
+agentcassette = ["bin/*"]

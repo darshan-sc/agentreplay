@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentreplay.hashing import hash_json, hash_value
+from agentcassette.hashing import hash_json, hash_value
 
 
 class HashingTests(unittest.TestCase):

@@ -1,4 +1,4 @@
-"""High-level OpenAI integration helpers for AgentReplay."""
+"""High-level OpenAI integration helpers for AgentCassette."""
 
 from __future__ import annotations
 
@@ -23,18 +23,18 @@ def openai_session(
 ):
     """Return the correct OpenAI record/replay context for the current CLI mode.
 
-    When AgentReplay CLI environment variables are absent, this returns a no-op
+    When AgentCassette CLI environment variables are absent, this returns a no-op
     context so normal application runs behave normally.
     """
 
-    selected_mode = mode if mode is not None else os.getenv("AGENTREPLAY_MODE")
+    selected_mode = mode if mode is not None else os.getenv("AGENTCASSETTE_MODE")
     if selected_mode in (None, ""):
         return nullcontext()
 
-    cassette_path = path if path is not None else os.getenv("AGENTREPLAY_CASSETTE")
+    cassette_path = path if path is not None else os.getenv("AGENTCASSETTE_CASSETTE")
     if not cassette_path:
         raise OpenAIHookError(
-            "AGENTREPLAY_CASSETTE is required when AGENTREPLAY_MODE is "
+            "AGENTCASSETTE_CASSETTE is required when AGENTCASSETTE_MODE is "
             f"{selected_mode!r}"
         )
 
@@ -55,7 +55,7 @@ def openai_session(
             patch_target=patch_target,
         )
 
-    raise OpenAIHookError(f"unsupported AGENTREPLAY_MODE {selected_mode!r}")
+    raise OpenAIHookError(f"unsupported AGENTCASSETTE_MODE {selected_mode!r}")
 
 
 def openai_client(*, mode: str | None = None, **kwargs):
@@ -68,7 +68,7 @@ def openai_client(*, mode: str | None = None, **kwargs):
 
     from openai import OpenAI
 
-    selected_mode = mode if mode is not None else os.getenv("AGENTREPLAY_MODE")
+    selected_mode = mode if mode is not None else os.getenv("AGENTCASSETTE_MODE")
     if selected_mode == "replay" and "api_key" not in kwargs:
-        kwargs["api_key"] = os.getenv("OPENAI_API_KEY", "agentreplay-offline")
+        kwargs["api_key"] = os.getenv("OPENAI_API_KEY", "agentcassette-offline")
     return OpenAI(**kwargs)

@@ -1,4 +1,4 @@
-"""Python runtime hooks for AgentReplay."""
+"""Python runtime hooks for AgentCassette."""
 
 from .openai_hook import (
     OpenAIHookError,

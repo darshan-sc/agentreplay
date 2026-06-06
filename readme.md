@@ -1,14 +1,14 @@
-# AgentReplay
+# AgentCassette
 
 Deterministic replay for LLM agents.
 
-AgentReplay records an agent run into a portable `.replay.jsonl` cassette, then lets you replay it offline, validate it, inspect it, and diff it against future runs. It turns flaky, expensive, hard-to-debug LLM workflows into concrete artifacts you can review in Git, run in CI, and use as regression tests.
+AgentCassette records an agent run into a portable `.agentcassette.jsonl` cassette, then lets you replay it offline, validate it, inspect it, and diff it against future runs. It turns flaky, expensive, hard-to-debug LLM workflows into concrete artifacts you can review in Git, run in CI, and use as regression tests.
 
 ## Why it matters
 
 LLM agents are powerful because they can branch, call tools, retrieve context, and adapt. That same power makes them painful to test. A small prompt change, model change, SDK change, or hidden input change can quietly move the whole workflow.
 
-AgentReplay gives you a simple loop:
+AgentCassette gives you a simple loop:
 
 1. Record a real run once.
 2. Save the cassette.
@@ -35,10 +35,20 @@ No silent live fallback. No guessing what changed. Just a readable timeline of w
 
 Requirements:
 
-- Go 1.20 or newer
 - Python 3.11 or newer
 
-Set up a local development environment:
+Install the Python runtime and CLI together:
+
+```bash
+python3 -m pip install agentcassette
+agentcassette --help
+```
+
+The PyPI distribution, Python import, and CLI command are all named
+`agentcassette`.
+
+For local development, Go 1.20 or newer is also required. Set up a local
+development environment:
 
 ```bash
 make setup
@@ -62,8 +72,10 @@ Build a local CLI binary:
 
 ```bash
 make build-cli
-bin/agentreplay validate traces/sample.replay.jsonl
+bin/agentcassette validate traces/sample.agentcassette.jsonl
 ```
+
+Release maintainers should follow [the release guide](docs/releasing.md).
 
 ## Quickstart
 
@@ -80,7 +92,7 @@ make generate-sample-tests
 Expected validation output:
 
 ```text
-OK: traces/sample.replay.jsonl (4 events)
+OK: traces/sample.agentcassette.jsonl (4 events)
 ```
 
 ## Record and replay an OpenAI call
@@ -104,7 +116,7 @@ Replay the same workflow offline:
 make smoke-replay
 ```
 
-During replay, AgentReplay patches the OpenAI Responses API inside the process and returns the recorded response from the cassette. If the code asks for a different request, changes order, or cannot match the recorded call, replay fails instead of calling the live API.
+During replay, AgentCassette patches the OpenAI Responses API inside the process and returns the recorded response from the cassette. If the code asks for a different request, changes order, or cannot match the recorded call, replay fails instead of calling the live API.
 
 ## Run the LangGraph-style demo
 
@@ -127,10 +139,10 @@ The demo uses LangGraph's `StateGraph` when LangGraph is installed, and otherwis
 Generate a pytest file from one or more cassettes:
 
 ```bash
-go run ./cmd/agentreplay generate-tests traces/sample.replay.jsonl --framework pytest --out tests/test_agent_replays.py
+go run ./cmd/agentcassette generate-tests traces/sample.agentcassette.jsonl --framework pytest --out tests/test_agent_replays.py
 ```
 
-The generated tests call `agentreplay.pytest.replay_case(...)`, which loads each cassette and checks that its recorded LLM exchanges are usable for offline replay. With `pytest` installed, run the generated file like any other pytest test module.
+The generated tests call `agentcassette.pytest.replay_case(...)`, which loads each cassette and checks that its recorded LLM exchanges are usable for offline replay. With `pytest` installed, run the generated file like any other pytest test module.
 
 After `make setup`, you can also run:
 
@@ -144,22 +156,22 @@ Use the hooks directly when you want record/replay behavior inside your own test
 
 ```python
 from openai import OpenAI
-from agentreplay import recording_openai, replaying_openai
+from agentcassette import recording_openai, replaying_openai
 
 client = OpenAI()
 
-with recording_openai("traces/run.replay.jsonl", name="smoke-test"):
+with recording_openai("traces/run.agentcassette.jsonl", name="smoke-test"):
     response = client.responses.create(
         model="gpt-4.1-mini",
-        input="Reply with exactly: agentreplay-ok",
+        input="Reply with exactly: agentcassette-ok",
         temperature=0,
         max_output_tokens=16,
     )
 
-with replaying_openai("traces/run.replay.jsonl"):
+with replaying_openai("traces/run.agentcassette.jsonl"):
     response = client.responses.create(
         model="gpt-4.1-mini",
-        input="Reply with exactly: agentreplay-ok",
+        input="Reply with exactly: agentcassette-ok",
         temperature=0,
         max_output_tokens=16,
     )
@@ -168,9 +180,9 @@ with replaying_openai("traces/run.replay.jsonl"):
 Record agent and tool events in the same cassette:
 
 ```python
-from agentreplay import record_agent_step, recording_openai, recording_tool
+from agentcassette import record_agent_step, recording_openai, recording_tool
 
-with recording_openai("traces/run.replay.jsonl", name="agent"):
+with recording_openai("traces/run.agentcassette.jsonl", name="agent"):
     record_agent_step("lookup", input={"query": "refund policy"})
     with recording_tool("search_docs", input={"query": "refund policy"}) as tool:
         tool.set_output({"result": "Refunds require the original order number."})
@@ -178,19 +190,19 @@ with recording_openai("traces/run.replay.jsonl", name="agent"):
 
 ## Payload privacy
 
-The default recorder privacy mode is `safe`: AgentReplay recursively drops common secret-bearing keys, redacts common secret-like strings, writes the sanitized payload, and recalculates hashes from the sanitized payload.
+The default recorder privacy mode is `safe`: AgentCassette recursively drops common secret-bearing keys, redacts common secret-like strings, writes the sanitized payload, and recalculates hashes from the sanitized payload.
 
 For highly sensitive prompts or tool outputs, use `hide_all`:
 
 ```python
-with recording_openai("traces/private.replay.jsonl", privacy="hide_all"):
+with recording_openai("traces/private.agentcassette.jsonl", privacy="hide_all"):
     ...
 ```
 
 For domain-specific private data, use `transform` with your own sanitizer:
 
 ```python
-with recording_openai("traces/run.replay.jsonl", privacy="transform", sanitizer=my_sanitizer):
+with recording_openai("traces/run.agentcassette.jsonl", privacy="transform", sanitizer=my_sanitizer):
     ...
 ```
 
@@ -199,27 +211,27 @@ See [Payload privacy](docs/payload-privacy.md) for the exact behavior and tradeo
 ## CLI
 
 ```text
-agentreplay records, replays, diffs, and tests LLM-agent runs.
+agentcassette records, replays, diffs, and tests LLM-agent runs.
 
 Usage:
-  agentreplay validate <cassette.replay.jsonl>
-  agentreplay inspect <cassette.replay.jsonl>
-  agentreplay record --out <cassette.replay.jsonl> -- <command> [args...]
-  agentreplay replay <cassette.replay.jsonl> -- <command> [args...]
-  agentreplay diff <before.replay.jsonl> <after.replay.jsonl>
-  agentreplay generate-tests <cassette...> --framework pytest --out <file>
+  agentcassette validate <cassette.agentcassette.jsonl>
+  agentcassette inspect <cassette.agentcassette.jsonl>
+  agentcassette record --out <cassette.agentcassette.jsonl> -- <command> [args...]
+  agentcassette replay <cassette.agentcassette.jsonl> -- <command> [args...]
+  agentcassette diff <before.agentcassette.jsonl> <after.agentcassette.jsonl>
+  agentcassette generate-tests <cassette...> --framework pytest --out <file>
 ```
 
 The CLI passes these environment variables to the child process:
 
-- `AGENTREPLAY_MODE=record` or `AGENTREPLAY_MODE=replay`
-- `AGENTREPLAY_CASSETTE=<cassette path>`
-- `AGENTREPLAY_RECORD_OUT=<cassette path>` during record
-- `AGENTREPLAY_REPLAY_PATH=<cassette path>` during replay
+- `AGENTCASSETTE_MODE=record` or `AGENTCASSETTE_MODE=replay`
+- `AGENTCASSETTE_CASSETTE=<cassette path>`
+- `AGENTCASSETTE_RECORD_OUT=<cassette path>` during record
+- `AGENTCASSETTE_REPLAY_PATH=<cassette path>` during replay
 
 ## Cassette format
 
-An AgentReplay cassette is JSONL: one event per line, versioned, append-only, and friendly to code review.
+An AgentCassette cassette is JSONL: one event per line, versioned, append-only, and friendly to code review.
 
 ```jsonl
 {"schema_version":"0.1","event":"trace.start","trace_id":"tr_123","name":"paper_qa","metadata":{"framework":"langgraph","prompt_version":"rag-v1"}}
@@ -234,12 +246,12 @@ The format is intentionally framework-neutral. Go owns cassette validation, diff
 
 Implemented:
 
-- `agentreplay validate`
-- `agentreplay inspect`
-- `agentreplay diff`
-- `agentreplay record`
-- `agentreplay replay`
-- `agentreplay generate-tests`
+- `agentcassette validate`
+- `agentcassette inspect`
+- `agentcassette diff`
+- `agentcassette record`
+- `agentcassette replay`
+- `agentcassette generate-tests`
 - Versioned JSONL cassette reader and writer
 - Cassette validator with trace/span consistency checks
 - Deterministic JSON hash helpers
