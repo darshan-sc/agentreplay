@@ -39,13 +39,14 @@ jobs:
             artifact: linux-x86_64
           - runner: ubuntu-24.04-arm
             artifact: linux-aarch64
-          - runner: macos-13
+          - runner: macos-15-intel
             artifact: macos-x86_64
           - runner: macos-14
             artifact: macos-arm64
           - runner: windows-latest
             artifact: windows-x86_64
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
