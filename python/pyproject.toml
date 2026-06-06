@@ -1,14 +1,14 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentreplay"
+name = "agentreplay-cli"
 version = "0.1.0"
-description = "Deterministic replay helpers for LLM agents."
+description = "Deterministic record and replay tooling for LLM agents."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 authors = [
   { name = "AgentReplay contributors" },
 ]
@@ -16,14 +16,24 @@ dependencies = [
   "openai>=1.0.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/darshan-sc/agentreplay"
+Repository = "https://github.com/darshan-sc/agentreplay"
+Issues = "https://github.com/darshan-sc/agentreplay/issues"
+
+[project.scripts]
+agentreplay = "agentreplay.cli:main"
+
 [project.optional-dependencies]
 dev = [
+  "build>=1.2.0",
   "pytest>=8.0.0",
 ]
 langgraph = [
   "langgraph>=0.2.0",
 ]
 all = [
+  "build>=1.2.0",
   "pytest>=8.0.0",
   "langgraph>=0.2.0",
 ]
@@ -31,3 +41,6 @@ all = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["agentreplay*"]
+
+[tool.setuptools.package-data]
+agentreplay = ["bin/*"]

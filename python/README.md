@@ -2,10 +2,12 @@
 
 Python hooks for recording and replaying non-streaming OpenAI Responses API calls with AgentReplay cassettes.
 
-Install from the repository root:
+Install the Python runtime and bundled CLI:
 
 ```bash
-python3 -m pip install -e ./python
+python3 -m pip install agentreplay-cli
 ```
 
-See the root `readme.md` for CLI usage, examples, cassette format, and privacy behavior.
+This single installation provides both `import agentreplay` and the
+`agentreplay` command. See the root `readme.md` for CLI usage, examples,
+cassette format, and privacy behavior.

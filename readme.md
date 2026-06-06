@@ -35,10 +35,20 @@ No silent live fallback. No guessing what changed. Just a readable timeline of w
 
 Requirements:
 
-- Go 1.20 or newer
 - Python 3.11 or newer
 
-Set up a local development environment:
+Install the Python runtime and CLI together:
+
+```bash
+python3 -m pip install agentreplay-cli
+agentreplay --help
+```
+
+The PyPI distribution is named `agentreplay-cli`; the Python import and CLI
+command are both named `agentreplay`.
+
+For local development, Go 1.20 or newer is also required. Set up a local
+development environment:
 
 ```bash
 make setup
@@ -64,6 +74,8 @@ Build a local CLI binary:
 make build-cli
 bin/agentreplay validate traces/sample.replay.jsonl
 ```
+
+Release maintainers should follow [the release guide](docs/releasing.md).
 
 ## Quickstart
 

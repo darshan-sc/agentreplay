@@ -7,7 +7,7 @@ GOCACHE ?= $(CURDIR)/.cache/go-build
 GOMODCACHE ?= $(CURDIR)/.cache/go-mod
 GOENV := GOCACHE=$(GOCACHE) GOMODCACHE=$(GOMODCACHE)
 
-.PHONY: setup setup-all build-cli test test-go test-python test-pytest validate-sample inspect-sample generate-sample-tests smoke-record smoke-replay langgraph-record langgraph-replay clean
+.PHONY: setup setup-all build-cli build-wheel test test-go test-python test-pytest validate-sample inspect-sample generate-sample-tests smoke-record smoke-replay langgraph-record langgraph-replay clean
 
 setup:
 	$(PYTHON) -m venv $(VENV)
@@ -22,6 +22,9 @@ setup-all:
 build-cli:
 	mkdir -p bin
 	$(GOENV) $(GO) build -o bin/agentreplay ./cmd/agentreplay
+
+build-wheel:
+	$(GOENV) ./scripts/build-wheel.sh
 
 test: test-go test-python
 
