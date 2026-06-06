@@ -2,7 +2,7 @@
 set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-package_bin="$repo_root/python/agentreplay/bin"
+package_bin="$repo_root/python/agentcassette/bin"
 python_cmd=${PYTHON:-python3}
 python_cmd=$(command -v "$python_cmd")
 case "$python_cmd" in
@@ -15,13 +15,16 @@ cleanup() {
 }
 trap cleanup EXIT
 
-rm -rf "$repo_root/python/dist"
+rm -rf \
+  "$repo_root/python/build" \
+  "$repo_root/python/dist" \
+  "$repo_root/python/agentcassette.egg-info"
 mkdir -p "$package_bin"
 goos=${GOOS:-$(go env GOOS)}
 goarch=${GOARCH:-$(go env GOARCH)}
-binary_name=agentreplay
+binary_name=agentcassette
 if [ "$goos" = "windows" ]; then
-  binary_name=agentreplay.exe
+  binary_name=agentcassette.exe
 fi
 
 case "$goos/$goarch" in
@@ -37,11 +40,11 @@ esac
 (
   cd "$repo_root"
   CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch \
-    go build -trimpath -ldflags="-s -w" -o "$package_bin/$binary_name" ./cmd/agentreplay
+    go build -trimpath -ldflags="-s -w" -o "$package_bin/$binary_name" ./cmd/agentcassette
 )
 chmod +x "$package_bin/$binary_name"
 
 (
   cd "$repo_root/python"
-  AGENTREPLAY_WHEEL_PLATFORM=$wheel_platform "$python_cmd" -m build --wheel
+  AGENTCASSETTE_WHEEL_PLATFORM=$wheel_platform "$python_cmd" -m build --wheel
 )

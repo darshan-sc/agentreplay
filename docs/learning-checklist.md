@@ -1,4 +1,4 @@
-# AgentReplay Learning Checklist
+# AgentCassette Learning Checklist
 
 This is a running mastery tracker. A box is checked only after the learner can
 explain the idea in their own words and handle the stage quiz.
@@ -62,8 +62,8 @@ explain the idea in their own words and handle the stage quiz.
       adoption.
 - [ ] Explain how OTel/OpenInference import changes the product story toward a
       cassette-centered system.
-- [ ] Explain what AgentReplay can detect in CI.
-- [ ] Explain what AgentReplay intentionally does not solve yet.
+- [ ] Explain what AgentCassette can detect in CI.
+- [ ] Explain what AgentCassette intentionally does not solve yet.
 
 ## Session Notes
 

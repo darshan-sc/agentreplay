@@ -21,7 +21,7 @@ setup-all:
 
 build-cli:
 	mkdir -p bin
-	$(GOENV) $(GO) build -o bin/agentreplay ./cmd/agentreplay
+	$(GOENV) $(GO) build -o bin/agentcassette ./cmd/agentcassette
 
 build-wheel:
 	$(GOENV) ./scripts/build-wheel.sh
@@ -38,25 +38,25 @@ test-pytest:
 	$(GOENV) $(PY) -m pytest
 
 validate-sample:
-	$(GOENV) $(GO) run ./cmd/agentreplay validate traces/sample.replay.jsonl
+	$(GOENV) $(GO) run ./cmd/agentcassette validate traces/sample.agentcassette.jsonl
 
 inspect-sample:
-	$(GOENV) $(GO) run ./cmd/agentreplay inspect traces/sample.replay.jsonl
+	$(GOENV) $(GO) run ./cmd/agentcassette inspect traces/sample.agentcassette.jsonl
 
 generate-sample-tests:
-	$(GOENV) $(GO) run ./cmd/agentreplay generate-tests traces/sample.replay.jsonl --framework pytest --out tmp/test_agent_replays.py
+	$(GOENV) $(GO) run ./cmd/agentcassette generate-tests traces/sample.agentcassette.jsonl --framework pytest --out tmp/test_agent_replays.py
 
 smoke-record:
-	$(GOENV) $(GO) run ./cmd/agentreplay record --out tmp/openai-smoke.replay.jsonl -- $(PY) python/examples/openai_record_smoke.py
+	$(GOENV) $(GO) run ./cmd/agentcassette record --out tmp/openai-smoke.agentcassette.jsonl -- $(PY) python/examples/openai_record_smoke.py
 
 smoke-replay:
-	$(GOENV) $(GO) run ./cmd/agentreplay replay tmp/openai-smoke.replay.jsonl -- $(PY) python/examples/openai_record_smoke.py
+	$(GOENV) $(GO) run ./cmd/agentcassette replay tmp/openai-smoke.agentcassette.jsonl -- $(PY) python/examples/openai_record_smoke.py
 
 langgraph-record:
-	$(GOENV) $(GO) run ./cmd/agentreplay record --out tmp/langgraph-demo.replay.jsonl -- $(PY) python/examples/langgraph_demo.py
+	$(GOENV) $(GO) run ./cmd/agentcassette record --out tmp/langgraph-demo.agentcassette.jsonl -- $(PY) python/examples/langgraph_demo.py
 
 langgraph-replay:
-	$(GOENV) $(GO) run ./cmd/agentreplay replay tmp/langgraph-demo.replay.jsonl -- $(PY) python/examples/langgraph_demo.py
+	$(GOENV) $(GO) run ./cmd/agentcassette replay tmp/langgraph-demo.agentcassette.jsonl -- $(PY) python/examples/langgraph_demo.py
 
 clean:
-	rm -rf .cache .pytest_cache python/.pytest_cache python/agentreplay.egg-info
+	rm -rf .cache .pytest_cache python/.pytest_cache python/agentcassette.egg-info python/build python/dist

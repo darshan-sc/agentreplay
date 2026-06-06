@@ -1,6 +1,6 @@
 # Payload Privacy
 
-AgentReplay sanitizes cassette payloads at the recorder boundary before JSON is written to disk. The default policy is designed to keep cassettes useful for replay, inspection, and diffing without persisting common secrets.
+AgentCassette sanitizes cassette payloads at the recorder boundary before JSON is written to disk. The default policy is designed to keep cassettes useful for replay, inspection, and diffing without persisting common secrets.
 
 ## Modes
 

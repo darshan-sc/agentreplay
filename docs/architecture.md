@@ -1,16 +1,16 @@
 # Architecture
 
-AgentReplay is a deterministic replay system for LLM agent runs. The central idea is simple: turn one live agent execution into a portable cassette, then use that cassette to replay, validate, diff, and regression-test future executions.
+AgentCassette is a deterministic replay system for LLM agent runs. The central idea is simple: turn one live agent execution into a portable cassette, then use that cassette to replay, validate, diff, and regression-test future executions.
 
 ## System View
 
 ```mermaid
 flowchart TB
     UserAgent["User agent code\nLangGraph / custom Python / OpenAI SDK"]
-    PyAPI["agentreplay Python API\nrecording_openai / replaying_openai\nrecord_agent_step / recording_tool"]
+    PyAPI["agentcassette Python API\nrecording_openai / replaying_openai\nrecord_agent_step / recording_tool"]
     OpenAIHook["OpenAI Responses.create patch\nrecord live calls or replay stored responses"]
     PyWriter["Python CassetteWriter\nsanitize, hash, validate, write JSONL"]
-    Cassette[("*.replay.jsonl cassette\nversioned event log")]
+    Cassette[("*.agentcassette.jsonl cassette\nversioned event log")]
     GoCLI["Go CLI\nrecord / replay / validate / inspect / diff / generate-tests"]
     GoCore["Go cassette core\nreader / validator / replay index / diff / testgen"]
     PytestGen["Generated pytest regression file"]
@@ -29,7 +29,7 @@ flowchart TB
     PytestGen --> CI
     CI --> GoCLI
 
-    GoCLI -->|sets AGENTREPLAY_MODE and cassette path| UserAgent
+    GoCLI -->|sets AGENTCASSETTE_MODE and cassette path| UserAgent
     OpenAIHook -->|replay mode recorded response| UserAgent
 ```
 
@@ -58,7 +58,7 @@ flowchart LR
     end
 
     subgraph CLI["Go CLI"]
-        Main["cmd/agentreplay/main.go\ncommands and child process env"]
+        Main["cmd/agentcassette/main.go\ncommands and child process env"]
     end
 
     API --> Hook
@@ -93,9 +93,9 @@ sequenceDiagram
     participant GoVal as Go validator
     participant File as replay.jsonl
 
-    User->>CLI: agentreplay record --out run.replay.jsonl -- python app.py
+    User->>CLI: agentcassette record --out run.agentcassette.jsonl -- python app.py
     CLI->>File: create/truncate with 0600 permissions
-    CLI->>App: run child with AGENTREPLAY_MODE=record
+    CLI->>App: run child with AGENTCASSETTE_MODE=record
     App->>Hook: enter recording_openai(path)
     Hook->>Writer: open writer
     Writer->>File: trace.start
@@ -126,11 +126,11 @@ sequenceDiagram
     participant Index as Python ReplayIndex
     participant File as replay.jsonl
 
-    User->>CLI: agentreplay replay run.replay.jsonl -- python app.py
+    User->>CLI: agentcassette replay run.agentcassette.jsonl -- python app.py
     CLI->>GoVal: validate cassette before child starts
     GoVal->>File: read JSONL events
     GoVal-->>CLI: valid
-    CLI->>App: run child with AGENTREPLAY_MODE=replay
+    CLI->>App: run child with AGENTCASSETTE_MODE=replay
     App->>Replayer: enter replaying_openai(path)
     Replayer->>File: read cassette events
     Replayer->>Index: build ordered LLM exchanges
@@ -285,7 +285,7 @@ flowchart TB
     Exhausted -- yes --> Pass
 ```
 
-These failure modes are intentional. AgentReplay should fail loudly when a workflow is not the workflow that was recorded.
+These failure modes are intentional. AgentCassette should fail loudly when a workflow is not the workflow that was recorded.
 
 ## Extension Points
 

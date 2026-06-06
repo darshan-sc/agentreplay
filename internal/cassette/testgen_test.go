@@ -9,7 +9,7 @@ import (
 
 func TestGeneratePytestTestsWritesReplayCaseForEachCassette(t *testing.T) {
 	root := t.TempDir()
-	cassettePath := filepath.Join(root, "traces", "run.replay.jsonl")
+	cassettePath := filepath.Join(root, "traces", "run.agentcassette.jsonl")
 	outputPath := filepath.Join(root, "tests", "test_agent_replays.py")
 	writeCassetteFile(t, cassettePath, minimalTestgenCassette("tr_test", "ok"))
 
@@ -22,9 +22,9 @@ func TestGeneratePytestTestsWritesReplayCaseForEachCassette(t *testing.T) {
 	}
 
 	generated := string(body)
-	assertContains(t, generated, "from agentreplay.pytest import replay_case")
-	assertContains(t, generated, "_prefer_local_agentreplay()\nfrom agentreplay.pytest import replay_case")
-	assertContains(t, generated, `pytest.param(_HERE / "../traces/run.replay.jsonl", id="run")`)
+	assertContains(t, generated, "from agentcassette.pytest import replay_case")
+	assertContains(t, generated, "_prefer_local_agentcassette()\nfrom agentcassette.pytest import replay_case")
+	assertContains(t, generated, `pytest.param(_HERE / "../traces/run.agentcassette.jsonl", id="run")`)
 	assertContains(t, generated, `@pytest.mark.parametrize("cassette", CASSETTES)`)
 	assertContains(t, generated, `result = replay_case(cassette)`)
 	assertContains(t, generated, `assert result.divergence_count == 0`)
@@ -32,8 +32,8 @@ func TestGeneratePytestTestsWritesReplayCaseForEachCassette(t *testing.T) {
 
 func TestGeneratePytestTestsWritesOneParamPerCassette(t *testing.T) {
 	root := t.TempDir()
-	firstPath := filepath.Join(root, "traces", "first.replay.jsonl")
-	secondPath := filepath.Join(root, "traces", "nested", "second.replay.jsonl")
+	firstPath := filepath.Join(root, "traces", "first.agentcassette.jsonl")
+	secondPath := filepath.Join(root, "traces", "nested", "second.agentcassette.jsonl")
 	outputPath := filepath.Join(root, "tests", "test_agent_replays.py")
 	writeCassetteFile(t, firstPath, minimalTestgenCassette("tr_first", "first"))
 	writeCassetteFile(t, secondPath, minimalTestgenCassette("tr_second", "second"))
@@ -47,8 +47,8 @@ func TestGeneratePytestTestsWritesOneParamPerCassette(t *testing.T) {
 	}
 
 	generated := string(body)
-	assertContains(t, generated, `pytest.param(_HERE / "../traces/first.replay.jsonl", id="first")`)
-	assertContains(t, generated, `pytest.param(_HERE / "../traces/nested/second.replay.jsonl", id="second")`)
+	assertContains(t, generated, `pytest.param(_HERE / "../traces/first.agentcassette.jsonl", id="first")`)
+	assertContains(t, generated, `pytest.param(_HERE / "../traces/nested/second.agentcassette.jsonl", id="second")`)
 }
 
 func TestGeneratePytestTestsRejectsInvalidCassette(t *testing.T) {

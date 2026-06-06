@@ -12,7 +12,7 @@ class PlatformWheel(bdist_wheel):
         self.root_is_pure = False
 
     def get_tag(self):
-        platform = os.environ.get("AGENTREPLAY_WHEEL_PLATFORM")
+        platform = os.environ.get("AGENTCASSETTE_WHEEL_PLATFORM")
         if not platform:
             _, _, platform = super().get_tag()
         return "py3", "none", platform

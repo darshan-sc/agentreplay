@@ -7,21 +7,21 @@ from pathlib import Path
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root / "python"))
 
-from agentreplay import openai_client, openai_session
+from agentcassette import openai_client, openai_session
 
 
 def main() -> None:
     load_env_file(repo_root / ".env.local")
 
-    mode = os.getenv("AGENTREPLAY_MODE") or "record"
-    cassette_path = Path(os.getenv("AGENTREPLAY_CASSETTE", str(repo_root / "tmp" / "openai-smoke.replay.jsonl")))
+    mode = os.getenv("AGENTCASSETTE_MODE") or "record"
+    cassette_path = Path(os.getenv("AGENTCASSETTE_CASSETTE", str(repo_root / "tmp" / "openai-smoke.agentcassette.jsonl")))
     client = openai_client(mode=mode)
     verb = {"record": "wrote", "replay": "replayed"}.get(mode, "ran")
 
     with openai_session(cassette_path, mode=mode, name="openai-smoke"):
         response = client.responses.create(
-            model=os.getenv("AGENTREPLAY_OPENAI_MODEL", "gpt-4.1-mini"),
-            input="Reply with exactly: agentreplay-ok",
+            model=os.getenv("AGENTCASSETTE_OPENAI_MODEL", "gpt-4.1-mini"),
+            input="Reply with exactly: agentcassette-ok",
             temperature=0,
             max_output_tokens=16,
         )

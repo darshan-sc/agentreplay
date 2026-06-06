@@ -1,19 +1,19 @@
-# Releasing AgentReplay
+# Releasing AgentCassette
 
-AgentReplay is published as platform-specific Python wheels. Each wheel contains
+AgentCassette is published as platform-specific Python wheels. Each wheel contains
 the Python runtime and the Go CLI, so users install both with:
 
 ```bash
-python -m pip install agentreplay-cli
+python -m pip install agentcassette
 ```
 
 ## One-time PyPI setup
 
-Create an `agentreplay-cli` project on PyPI and configure a trusted publisher
+Create an `agentcassette` project on PyPI and configure a trusted publisher
 with:
 
 - Owner: `darshan-sc`
-- Repository: `agentreplay`
+- Repository: `agentcassette`
 - Workflow: `release.yml`
 - Environment: `pypi`
 

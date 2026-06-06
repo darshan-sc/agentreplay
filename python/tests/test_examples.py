@@ -41,7 +41,7 @@ class ExampleScriptTests(unittest.TestCase):
         langgraph_demo._build_langgraph_app = lambda client: None
         try:
             with tempfile.TemporaryDirectory() as tempdir:
-                cassette = Path(tempdir) / "langgraph-demo.replay.jsonl"
+                cassette = Path(tempdir) / "langgraph-demo.agentcassette.jsonl"
 
                 record_result = langgraph_demo.run_demo(
                     mode="record",
@@ -133,7 +133,7 @@ def _read_events(path: Path) -> list[dict]:
 
 def _validate_with_go(path: Path) -> None:
     subprocess.run(
-        ["go", "run", "./cmd/agentreplay", "validate", str(path)],
+        ["go", "run", "./cmd/agentcassette", "validate", str(path)],
         cwd=REPO_ROOT,
         check=True,
         capture_output=True,

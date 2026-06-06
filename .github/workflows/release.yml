@@ -60,7 +60,7 @@ jobs:
       - run: python -m pip install build
       - run: PYTHON=python ./scripts/build-wheel.sh
       - run: python -m pip install --no-deps --force-reinstall python/dist/*.whl
-      - run: agentreplay --help
+      - run: agentcassette --help
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.artifact }}
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/agentreplay-cli
+      url: https://pypi.org/p/agentcassette
     permissions:
       id-token: write
     steps:

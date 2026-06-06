@@ -10,8 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentreplay.hashing import hash_value
-from agentreplay.openai_hook import (
+from agentcassette.hashing import hash_value
+from agentcassette.openai_hook import (
     OpenAIReplayDivergenceError,
     OpenAIReplayError,
     record_agent_step,
@@ -19,7 +19,7 @@ from agentreplay.openai_hook import (
     recording_tool,
     replaying_openai,
 )
-from agentreplay.cassette_writer import CassetteWriter
+from agentcassette.cassette_writer import CassetteWriter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -71,7 +71,7 @@ class OpenAIHookTests(unittest.TestCase):
         original = FakeResponses.create
 
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "run.replay.jsonl"
+            cassette = Path(tempdir) / "run.agentcassette.jsonl"
             fake = FakeResponses()
 
             with recording_openai(
@@ -312,7 +312,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_replay_rejects_invalid_cassette_envelope(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "invalid-schema.replay.jsonl"
+            cassette = Path(tempdir) / "invalid-schema.agentcassette.jsonl"
             events = [
                 {
                     "schema_version": "0.2",
@@ -355,7 +355,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_agent_and_tool_payloads_redact_secret_like_strings(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "payload-redaction.replay.jsonl"
+            cassette = Path(tempdir) / "payload-redaction.agentcassette.jsonl"
 
             with recording_openai(
                 cassette,
@@ -469,7 +469,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_tool_none_output_records_validator_compatible_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "none-tool-output.replay.jsonl"
+            cassette = Path(tempdir) / "none-tool-output.agentcassette.jsonl"
 
             with recording_openai(
                 cassette,
@@ -497,7 +497,7 @@ class OpenAIHookTests(unittest.TestCase):
         }
 
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "unsupported-tool-output.replay.jsonl"
+            cassette = Path(tempdir) / "unsupported-tool-output.agentcassette.jsonl"
 
             with recording_openai(
                 cassette,
@@ -526,7 +526,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_llm_request_hash_uses_redacted_payload(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "request-secret.replay.jsonl"
+            cassette = Path(tempdir) / "request-secret.agentcassette.jsonl"
             fake = FakeResponses()
 
             with recording_openai(
@@ -557,7 +557,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_transform_privacy_sanitizes_llm_request_hash(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "transform-request.replay.jsonl"
+            cassette = Path(tempdir) / "transform-request.agentcassette.jsonl"
             fake = FakeResponses()
 
             with recording_openai(
@@ -614,7 +614,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_cassette_writer_is_last_line_privacy_defense(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "writer-privacy.replay.jsonl"
+            cassette = Path(tempdir) / "writer-privacy.agentcassette.jsonl"
 
             with CassetteWriter(cassette) as writer:
                 written = writer.write_event(
@@ -646,7 +646,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_hide_all_privacy_mode_preserves_valid_structure_without_content_hashes(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "hidden.replay.jsonl"
+            cassette = Path(tempdir) / "hidden.agentcassette.jsonl"
 
             with CassetteWriter(cassette, privacy="hide_all") as writer:
                 writer.write_event(
@@ -698,7 +698,7 @@ class OpenAIHookTests(unittest.TestCase):
 
     def test_hide_all_openai_recording_replays_with_hidden_input_placeholder(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "hidden-openai.replay.jsonl"
+            cassette = Path(tempdir) / "hidden-openai.agentcassette.jsonl"
             fake = FakeResponses()
 
             with recording_openai(
@@ -738,7 +738,7 @@ class OpenAIHookTests(unittest.TestCase):
         original = FailingResponses.create
 
         with tempfile.TemporaryDirectory() as tempdir:
-            cassette = Path(tempdir) / "error.replay.jsonl"
+            cassette = Path(tempdir) / "error.agentcassette.jsonl"
             fake = FailingResponses()
 
             with self.assertRaises(RuntimeError):
@@ -771,7 +771,7 @@ def _read_events(path: Path) -> list[dict]:
 
 
 def _record_success_cassette(directory: Path) -> Path:
-    cassette = directory / "run.replay.jsonl"
+    cassette = directory / "run.agentcassette.jsonl"
     fake = FakeResponses()
     with recording_openai(cassette, name="unit", patch_target=(FakeResponses, "create")):
         fake.create(
@@ -784,7 +784,7 @@ def _record_success_cassette(directory: Path) -> Path:
 
 
 def _write_params_mismatch_fixture(directory: Path) -> Path:
-    cassette = directory / "params-mismatch.replay.jsonl"
+    cassette = directory / "params-mismatch.agentcassette.jsonl"
     events = [
         {
             "schema_version": "0.1",
@@ -827,7 +827,7 @@ def _write_params_mismatch_fixture(directory: Path) -> Path:
 
 
 def _write_hash_only_response_fixture(directory: Path) -> Path:
-    cassette = directory / "hash-only.replay.jsonl"
+    cassette = directory / "hash-only.agentcassette.jsonl"
     events = [
         {
             "schema_version": "0.1",
@@ -863,7 +863,7 @@ def _write_hash_only_response_fixture(directory: Path) -> Path:
 
 
 def _write_reused_span_fixture(directory: Path) -> Path:
-    cassette = directory / "reused-span.replay.jsonl"
+    cassette = directory / "reused-span.agentcassette.jsonl"
     events = [
         {
             "schema_version": "0.1",
@@ -937,7 +937,7 @@ def _write_events(cassette: Path, events: list[dict]) -> Path:
 
 def _validate_with_go(path: Path) -> None:
     subprocess.run(
-        ["go", "run", "./cmd/agentreplay", "validate", str(path)],
+        ["go", "run", "./cmd/agentcassette", "validate", str(path)],
         cwd=REPO_ROOT,
         check=True,
         capture_output=True,

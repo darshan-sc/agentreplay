@@ -1,4 +1,4 @@
-"""OpenAI non-streaming recording hook for AgentReplay cassettes."""
+"""OpenAI non-streaming recording hook for AgentCassette cassettes."""
 
 from __future__ import annotations
 
@@ -162,7 +162,7 @@ def record_agent_step(
     input: Any = _OMIT,
     output: Any = _OMIT,
 ) -> None:
-    """Record an agent.step event when an AgentReplay recorder is active."""
+    """Record an agent.step event when an AgentCassette recorder is active."""
 
     recorder = _active_recorder()
     if recorder is None:

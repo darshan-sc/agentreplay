@@ -8,31 +8,31 @@ from typing import Any
 repo_root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo_root / "python"))
 
-from agentreplay import openai_client, openai_session, record_agent_step, recording_tool
+from agentcassette import openai_client, openai_session, record_agent_step, recording_tool
 
 
 DEFAULT_MODEL = "gpt-4.1-mini"
-DEFAULT_TOPIC = "agent replay regression testing"
+DEFAULT_TOPIC = "agent cassette regression testing"
 
 
 def main() -> None:
     load_env_file(repo_root / ".env.local")
 
-    mode = os.getenv("AGENTREPLAY_MODE")
+    mode = os.getenv("AGENTCASSETTE_MODE")
     cassette_path = Path(
         os.getenv(
-            "AGENTREPLAY_CASSETTE",
-            str(repo_root / "tmp" / "langgraph-demo.replay.jsonl"),
+            "AGENTCASSETTE_CASSETTE",
+            str(repo_root / "tmp" / "langgraph-demo.agentcassette.jsonl"),
         )
     )
-    topic = os.getenv("AGENTREPLAY_DEMO_TOPIC", DEFAULT_TOPIC)
+    topic = os.getenv("AGENTCASSETTE_DEMO_TOPIC", DEFAULT_TOPIC)
 
     result = run_demo(
         mode=mode,
         cassette_path=cassette_path,
         client=openai_client(),
         topic=topic,
-        model=os.getenv("AGENTREPLAY_OPENAI_MODEL", DEFAULT_MODEL),
+        model=os.getenv("AGENTCASSETTE_OPENAI_MODEL", DEFAULT_MODEL),
     )
 
     print(f"{result['verb']} {cassette_path}")
@@ -123,7 +123,7 @@ def _answer_node(state: dict[str, Any], client: Any) -> dict[str, Any]:
     model = str(state.get("model", DEFAULT_MODEL))
 
     prompt = (
-        "You are running the AgentReplay LangGraph demo.\n"
+        "You are running the AgentCassette LangGraph demo.\n"
         f"Topic: {topic}\n"
         f"Tool fact: {fact}\n"
         "Return one concise sentence that uses the tool fact."
