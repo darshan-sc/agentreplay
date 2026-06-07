@@ -254,3 +254,4 @@ Release maintainers should follow [the release guide](docs/releasing.md).
 - [Replay semantics](docs/replay-semantics.md)
 - [Payload privacy](docs/payload-privacy.md)
 - [Architecture](docs/architecture.md)
+- [Planned Chat Completions adapter](docs/chat-completions-adapter.md)
