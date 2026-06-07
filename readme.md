@@ -1,6 +1,10 @@
 # AgentCassette
 
-Deterministic replay for LLM agents.
+[![PyPI](https://img.shields.io/pypi/v/agentcassette)](https://pypi.org/project/agentcassette/)
+[![Python](https://img.shields.io/pypi/pyversions/agentcassette)](https://pypi.org/project/agentcassette/)
+[![Test and release](https://github.com/darshan-sc/agentcassette/actions/workflows/release.yml/badge.svg)](https://github.com/darshan-sc/agentcassette/actions/workflows/release.yml)
+
+VCR-style deterministic regression testing for LLM agents.
 
 AgentCassette records an agent run into a portable `.agentcassette.jsonl` cassette, then lets you replay it offline, validate it, inspect it, and diff it against future runs. It turns flaky, expensive, hard-to-debug LLM workflows into concrete artifacts you can review in Git, run in CI, and use as regression tests.
 
@@ -36,119 +40,69 @@ No silent live fallback. No guessing what changed. Just a readable timeline of w
 Requirements:
 
 - Python 3.11 or newer
+- macOS (Intel or Apple Silicon), Linux (x86-64 or ARM64), or Windows x86-64
 
-Install the Python runtime and CLI together:
+Install the Python runtime and bundled CLI together:
 
 ```bash
-python3 -m pip install agentcassette
+python -m pip install agentcassette
 agentcassette --help
 ```
 
 The PyPI distribution, Python import, and CLI command are all named
 `agentcassette`.
 
-For local development, Go 1.20 or newer is also required. Set up a local
-development environment:
-
-```bash
-make setup
-```
-
-This creates `.venv`, installs the Python package in editable mode, and installs the development test dependency for generated pytest files.
-
-If you want the LangGraph demo to use real LangGraph instead of the built-in local fallback, run:
-
-```bash
-make setup-all
-```
-
-To use the Python package from another project:
-
-```bash
-python3 -m pip install -e ./python
-```
-
-Build a local CLI binary:
-
-```bash
-make build-cli
-bin/agentcassette validate traces/sample.agentcassette.jsonl
-```
-
-Release maintainers should follow [the release guide](docs/releasing.md).
-
 ## Quickstart
 
-Run the test suite and inspect the sample cassette:
+Create `app.py`:
+
+```python
+from agentcassette import openai_client, openai_session
+
+client = openai_client()
+
+with openai_session(name="quickstart"):
+    response = client.responses.create(
+        model="gpt-4.1-mini",
+        input="Reply with exactly: cassette-ready",
+        temperature=0,
+        max_output_tokens=16,
+    )
+
+print(response.output_text)
+```
+
+Record one live run, then replay it offline:
 
 ```bash
-make test
-
-make validate-sample
-make inspect-sample
-make generate-sample-tests
+export OPENAI_API_KEY=...
+agentcassette record --out traces/run.agentcassette.jsonl -- python app.py
+agentcassette replay traces/run.agentcassette.jsonl -- python app.py
 ```
 
-Expected validation output:
+Replay does not need an OpenAI API key and never silently falls back to a live
+call. It fails if the application makes a different request, changes call
+order, or leaves recorded exchanges unused.
 
-```text
-OK: traces/sample.agentcassette.jsonl (4 events)
-```
-
-## Record and replay an OpenAI call
-
-Put your OpenAI key in `.env.local`. You can start from `.env.example`:
+Inspect the recorded run:
 
 ```bash
-cp .env.example .env.local
-OPENAI_API_KEY=...
+agentcassette validate traces/run.agentcassette.jsonl
+agentcassette inspect traces/run.agentcassette.jsonl
 ```
-
-Record one live call:
-
-```bash
-make smoke-record
-```
-
-Replay the same workflow offline:
-
-```bash
-make smoke-replay
-```
-
-During replay, AgentCassette patches the OpenAI Responses API inside the process and returns the recorded response from the cassette. If the code asks for a different request, changes order, or cannot match the recorded call, replay fails instead of calling the live API.
-
-## Run the LangGraph-style demo
-
-Record a small tool-plus-LLM agent run:
-
-```bash
-make langgraph-record
-```
-
-Replay it offline:
-
-```bash
-make langgraph-replay
-```
-
-The demo uses LangGraph's `StateGraph` when LangGraph is installed, and otherwise runs the same two-node flow locally. The cassette includes `agent.step`, `tool.call`, `tool.response`, `llm.call`, and `llm.response` events.
 
 ## Generate pytest regression tests
 
 Generate a pytest file from one or more cassettes:
 
 ```bash
-go run ./cmd/agentcassette generate-tests traces/sample.agentcassette.jsonl --framework pytest --out tests/test_agent_replays.py
+agentcassette generate-tests traces/run.agentcassette.jsonl \
+  --framework pytest \
+  --out tests/test_agent_cassettes.py
+pytest tests/test_agent_cassettes.py
 ```
 
 The generated tests call `agentcassette.pytest.replay_case(...)`, which loads each cassette and checks that its recorded LLM exchanges are usable for offline replay. With `pytest` installed, run the generated file like any other pytest test module.
-
-After `make setup`, you can also run:
-
-```bash
-make test-pytest
-```
 
 ## Python API
 
@@ -274,6 +228,23 @@ Not in v0.1:
 - Hosted service
 - Server, Postgres, Redis, or auth
 - Broad framework adapter coverage
+
+## Development
+
+Contributing requires Go 1.22 or newer and Python 3.11 or newer.
+
+```bash
+git clone https://github.com/darshan-sc/agentcassette.git
+cd agentcassette
+make setup
+make test
+```
+
+Use `make setup-all` to install the optional LangGraph dependency. Build a
+local CLI with `make build-cli`, or build a platform wheel with
+`make build-wheel`.
+
+Release maintainers should follow [the release guide](docs/releasing.md).
 
 ## Docs
 
