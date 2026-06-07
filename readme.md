@@ -37,6 +37,8 @@ No silent live fallback. No guessing what changed. Just a readable timeline of w
 
 ## Install
 
+AgentCassette is published on [PyPI](https://pypi.org/project/agentcassette/).
+
 Requirements:
 
 - Python 3.11 or newer
